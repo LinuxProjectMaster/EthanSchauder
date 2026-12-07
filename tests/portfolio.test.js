@@ -81,7 +81,8 @@ test("project exhibits register solid collision footprints", (t) => {
   assert.ok(book.z < 48, "the encyclopedia blocks movement through it");
 });
 
-test("project gallery images exist in dist", async () => {
+test("project gallery images exist in dist and Proton Projector has embed URL", async () => {
+  assert.equal(PROTON_PROJECTOR.video.embedUrl, "https://www.youtube.com/embed/Bk2mzV3jDtA");
   for (const sign of TRAIL_SIGNS) {
     for (const item of sign.gallery ?? []) {
       await access(resolve("dist", item.src));

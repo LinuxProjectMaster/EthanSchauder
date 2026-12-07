@@ -13,6 +13,11 @@ export const PROTON_PROJECTOR = {
   label: "PROJECT 01 · STELLAR GATEWAY QUEST",
   text: "Proton Projector was a machine-learning application that predicted solar proton flux using live NOAA data. A Darts Temporal Fusion Transformer generated proton-flux forecasts using future electron and low-energy proton values predicted by an RNN. The Flask backend and React-Bootstrap interface allowed users to configure hyperparameters, train the model, and visualize its forecasts. The project earned third place at Stellar Gateway Quest.",
   technologies: "Darts · TFT · RNN · Flask · React-Bootstrap · NumPy · pandas",
+  video: {
+    embedUrl: "https://www.youtube.com/embed/Bk2mzV3jDtA",
+    title: "Proton Projector demo video",
+    caption: "Proton Projector demo video",
+  },
   url: "https://devpost.com/software/proton-projector",
 };
 

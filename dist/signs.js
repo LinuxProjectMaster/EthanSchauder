@@ -76,6 +76,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       activeSign = null;
       page.hidden = true;
       closing = false;
+      page.querySelector(".section-gallery").replaceChildren();
       document.body.classList.remove("section-view");
       for (const [element, inert] of inertElements) element.inert = inert;
       inertElements.clear();
@@ -122,8 +123,28 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
     const gallery = page.querySelector(".section-gallery");
     gallery.replaceChildren();
     const galleryItems = sign.gallery ?? [];
-    gallery.hidden = galleryItems.length === 0;
-    gallery.classList.toggle("single-item", galleryItems.length === 1);
+    const totalMedia = galleryItems.length + (sign.video ? 1 : 0);
+    gallery.hidden = totalMedia === 0;
+    gallery.classList.toggle("single-item", totalMedia === 1);
+    if (sign.video) {
+      const figure = document.createElement("figure");
+      figure.className = "section-figure";
+      const iframe = document.createElement("iframe");
+      iframe.className = "section-video";
+      iframe.src = sign.video.embedUrl;
+      iframe.title = sign.video.title ?? sign.title;
+      iframe.loading = "lazy";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.allowFullscreen = true;
+      figure.append(iframe);
+      if (sign.video.caption) {
+        const caption = document.createElement("figcaption");
+        caption.textContent = sign.video.caption;
+        figure.append(caption);
+      }
+      gallery.append(figure);
+    }
     for (const item of galleryItems) {
       const figure = document.createElement("figure");
       figure.className = "section-figure";

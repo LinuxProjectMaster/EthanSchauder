@@ -4,281 +4,136 @@
   z-index: 110;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 54% 38%, #523b5d 0%, #272b45 44%, #111524 100%);
+  background: radial-gradient(circle at 50% 44%, #202438 0%, #131623 55%, #0c0e17 100%);
   overflow: hidden;
   touch-action: none;
 }
 #loading[hidden] { display: none; }
-.loader-glow {
-  position: absolute;
-  width: 82vmin;
-  height: 82vmin;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ff9f5932 0%, #c179ff18 42%, transparent 72%);
-  animation: breathe 3.6s ease-in-out infinite;
-}
 .loader-scene {
-  position: relative;
-  width: min(460px, 92vw);
-  animation: arrive 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(300px, 78vw);
+  animation: portal-enter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.orbit {
+.portal-emblem {
   display: block;
   width: 100%;
   overflow: visible;
 }
-.orbit-back {
-  stroke: #ecdcc8;
-  stroke-opacity: 0.22;
-  stroke-width: 1.15;
-  stroke-dasharray: 3 8;
+.dial-outer {
+  transform-origin: 140px 140px;
+  animation: spin-cw 22s linear infinite;
 }
-.orbit-inner {
-  stroke: #d7cbef;
-  stroke-opacity: 0.11;
-  stroke-width: 1;
+.dial-mid {
+  transform-origin: 140px 140px;
+  animation: spin-ccw 8.5s linear infinite;
 }
-.star {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: twinkle 2.8s ease-in-out infinite;
+.dial-inner {
+  transform-origin: 140px 140px;
+  animation: pulse-ring 2.6s ease-in-out infinite;
 }
-.s2 { animation-delay: -0.9s; }
-.s3 { animation-delay: -1.7s; }
-.s4 { animation-delay: -0.4s; }
-.s5 { animation-delay: -2.2s; }
-.land {
-  animation: float 3.4s ease-in-out infinite;
+.portal-ripple {
+  transform-origin: 140px 140px;
+  animation: ripple-out 2.7s cubic-bezier(0.16, 0.7, 0.3, 1) infinite;
 }
-.loader-tree {
-  transform-origin: 126px 208px;
-  animation: sway 3.8s ease-in-out infinite;
-}
-.tree-small {
-  transform-origin: 108px 216px;
-  animation-delay: -1.3s;
-}
-.rune-glint {
-  animation: rune-pulse 2s ease-in-out infinite;
-}
-.rune-ring {
-  transform-origin: 303px 222px;
-  animation: rune-ripple 2.4s ease-out infinite;
-}
-.loader-sun {
-  animation: sunrise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.sun-halo {
-  transform-origin: 298px 96px;
-  animation: halo 3.2s ease-in-out infinite;
-}
-.sun-rays {
-  transform-origin: 298px 96px;
-  animation: rays-spin 22s linear infinite;
+.r2 { animation-delay: -0.9s; }
+.r3 { animation-delay: -1.8s; }
+.water-bands {
+  animation: water-drift 1.8s linear infinite;
 }
 .runner-wrap {
-  transform-origin: 220px 180px;
-  animation: hop 0.34s ease-in-out infinite alternate;
+  transform-origin: 140px 140px;
+  animation: otter-glide 1.9s ease-in-out infinite;
 }
-.runner-tail {
-  transform-origin: 196px 179px;
-  animation: tail-wag 0.34s ease-in-out infinite alternate;
+.swim-tail {
+  transform-origin: 114px 140px;
+  animation: tail-wave 0.75s ease-in-out infinite alternate;
 }
-.runner-head {
-  transform-origin: 241px 168px;
-  animation: head-bob 0.34s ease-in-out infinite alternate;
+.wake {
+  animation: wake-pulse 0.9s ease-in-out infinite alternate;
 }
-.loader-scarf {
-  transform-origin: 227px 168px;
-  animation: scarf-flutter 0.3s ease-in-out infinite alternate;
+.loader-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
-.runner-shadow {
-  transform-origin: 220px 206px;
-  animation: shadow-pulse 0.34s ease-in-out infinite alternate;
-}
-.leg {
-  transform-box: view-box;
-  animation: stride 0.68s ease-in-out infinite alternate;
-}
-.leg-front-1 { animation-delay: 0s; }
-.leg-back-2 { animation-delay: -0.17s; }
-.leg-front-2 { animation-delay: -0.34s; }
-.leg-back-1 { animation-delay: -0.51s; }
-.puff {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dust-puff 0.68s ease-out infinite;
-}
-.p2 { animation-delay: -0.34s; }
-.speed-lines {
-  animation: wind 0.68s linear infinite;
-}
-.ff {
-  animation: firefly 3.1s ease-in-out infinite;
-}
-.f2 { animation-delay: -1.1s; animation-duration: 3.7s; }
-.f3 { animation-delay: -2.3s; animation-duration: 2.8s; }
-.f4 { animation-delay: -0.6s; animation-duration: 3.4s; }
-.orbiter-ring {
-  animation: orbit-spin 4.8s linear infinite;
+.loader-title {
+  color: #f4eee1;
+  font: 600 15px/1.2 "Bitcount Grid Double", sans-serif;
+  letter-spacing: 0.16em;
+  text-align: center;
 }
 .load-track {
-  position: absolute;
-  bottom: 4px;
-  left: calc(50% - 68px);
-  width: 136px;
-  height: 3.5px;
+  width: 148px;
+  height: 3px;
   overflow: hidden;
-  background: #f5e6d324;
+  background: #ffffff1f;
   border-radius: 999px;
 }
 .load-track div {
-  width: 48%;
+  width: 46%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #ffb36b, #ffe7b8, transparent);
-  animation: loading 1.1s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, #85d4d0, #ffba70, transparent);
+  animation: track-sweep 1.15s ease-in-out infinite;
 }
-@keyframes arrive {
+@keyframes portal-enter {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.94);
+    transform: scale(0.92);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes breathe {
-  50% {
-    transform: scale(1.16);
-    opacity: 0.72;
-  }
-}
-@keyframes float {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-@keyframes sway {
-  50% {
-    transform: rotate(2.4deg);
-  }
-}
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.75);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.22);
-  }
-}
-@keyframes rune-pulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
-}
-@keyframes rune-ripple {
-  0% { transform: scale(0.55); opacity: 0.75; }
-  100% { transform: scale(1.55); opacity: 0; }
-}
-@keyframes sunrise {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes halo {
-  50% {
-    transform: scale(1.15);
-    opacity: 0.78;
-  }
-}
-@keyframes rays-spin {
+@keyframes spin-cw {
   to { transform: rotate(360deg); }
 }
-@keyframes hop {
-  from {
-    transform: translateY(0) rotate(1.5deg);
-  }
-  to {
-    transform: translateY(-5.5px) rotate(-2.2deg);
-  }
+@keyframes spin-ccw {
+  to { transform: rotate(-360deg); }
 }
-@keyframes tail-wag {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(8deg); }
+@keyframes pulse-ring {
+  0%, 100% { stroke-opacity: 0.45; }
+  50% { stroke-opacity: 0.95; }
 }
-@keyframes head-bob {
-  from { transform: translateY(0) rotate(1deg); }
-  to { transform: translateY(-1.5px) rotate(-2deg); }
-}
-@keyframes scarf-flutter {
-  from { transform: rotate(-6deg) scaleX(0.95); }
-  to { transform: rotate(9deg) scaleX(1.06); }
-}
-@keyframes shadow-pulse {
-  from { transform: scaleX(1); opacity: 0.36; }
-  to { transform: scaleX(0.82); opacity: 0.18; }
-}
-@keyframes stride {
-  from {
-    transform: rotate(-30deg);
-  }
-  to {
-    transform: rotate(30deg);
-  }
-}
-@keyframes dust-puff {
+@keyframes ripple-out {
   0% {
-    transform: translate(0, 0) scale(0.5);
-    opacity: 0.65;
+    transform: scale(0.98);
+    opacity: 0.75;
   }
   100% {
-    transform: translate(-18px, -7px) scale(1.45);
+    transform: scale(1.75);
     opacity: 0;
   }
 }
-@keyframes wind {
-  from {
-    transform: translateX(8px);
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.9;
-  }
-  to {
-    transform: translateX(-16px);
-    opacity: 0;
-  }
+@keyframes water-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-36px); }
 }
-@keyframes firefly {
+@keyframes otter-glide {
   0%, 100% {
-    transform: translate(0, 0);
-    opacity: 0.35;
+    transform: translate(-5px, 2px) rotate(-3deg);
   }
   50% {
-    transform: translate(5px, -10px);
-    opacity: 1;
+    transform: translate(6px, -4px) rotate(3deg);
   }
 }
-@keyframes orbit-spin {
-  to {
-    transform: rotate(360deg);
-  }
+@keyframes tail-wave {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(10deg); }
 }
-@keyframes loading {
-  from {
-    transform: translateX(-120%);
-  }
-  to {
-    transform: translateX(280%);
-  }
+@keyframes wake-pulse {
+  from { opacity: 0.25; }
+  to { opacity: 0.8; }
+}
+@keyframes track-sweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(280%); }
 }
 @media (prefers-reduced-motion: reduce) {
   #loading * {

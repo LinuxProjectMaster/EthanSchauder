@@ -221,7 +221,10 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
         open();
       }
       prompt.hidden = !nearest || !!activeSign || pending;
-      if (nearest) prompt.textContent = `↵  ${nearest.title}`;
+      if (nearest) {
+        const touch = globalThis.document?.body?.classList?.contains("touch-active");
+        prompt.textContent = touch ? nearest.title : `↵  ${nearest.title}`;
+      }
     },
   };
 }

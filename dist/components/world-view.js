@@ -160,7 +160,14 @@ export function createWorldView(canvas) {
   scene.add(fireflies.points);
 
   function resize() {
-    camera.aspect = innerWidth / innerHeight;
+    const aspect = innerWidth / Math.max(innerHeight, 1);
+    camera.aspect = aspect;
+    if (aspect < 1) {
+      const baseTan = Math.tan(THREE.MathUtils.degToRad(39 / 2));
+      camera.fov = Math.min(66, THREE.MathUtils.radToDeg(2 * Math.atan(baseTan / Math.max(aspect, 0.48))));
+    } else {
+      camera.fov = 39;
+    }
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
   }

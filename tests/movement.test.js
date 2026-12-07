@@ -106,3 +106,34 @@ test("WASD and arrow keys hold directions, cancel opposites, and clear on blur o
     assert.deepEqual(controls.movement(), neutral);
   }
 });
+
+test("analog touch stick scales speed smoothly and two-finger pinch zooms camera", (t) => {
+  const half = { heading: 0, speed: 0 };
+  const full = { heading: 0, speed: 0 };
+  const halfDelta = advanceMovement(half, { horizontal: 0.5, vertical: 0, sprint: false }, 0.04);
+  const fullDelta = advanceMovement(full, { horizontal: 1, vertical: 0, sprint: false }, 0.04);
+  close(Math.hypot(halfDelta.x, halfDelta.z) * 2, Math.hypot(fullDelta.x, fullDelta.z));
+
+  const windowEvents = new Map();
+  const canvasEvents = new Map();
+  const original = globalThis.addEventListener;
+  globalThis.addEventListener = (name, fn) => windowEvents.set(name, fn);
+  t.after(() => {
+    if (original) globalThis.addEventListener = original;
+    else delete globalThis.addEventListener;
+  });
+  const canvas = {
+    style: {},
+    addEventListener: (name, fn) => canvasEvents.set(name, fn),
+    setPointerCapture() {},
+  };
+  const controls = createControls(canvas, () => {});
+  const startDistance = controls.state.distance;
+  canvasEvents.get("pointerdown")({ pointerId: 1, clientX: 100, clientY: 100, pointerType: "touch" });
+  canvasEvents.get("pointerdown")({ pointerId: 2, clientX: 200, clientY: 100, pointerType: "touch" });
+  canvasEvents.get("pointermove")({ pointerId: 2, clientX: 250, clientY: 100 });
+  assert.ok(controls.state.distance < startDistance, "pinch outward zooms closer");
+  canvasEvents.get("pointerup")({ pointerId: 1 });
+  canvasEvents.get("pointerup")({ pointerId: 2 });
+  windowEvents.get("blur")();
+});

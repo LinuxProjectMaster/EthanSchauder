@@ -79,7 +79,10 @@ export function createJourney({ player, realms, loadingScreen, canInteract, onDe
       homeButton.hidden = !(enabled && realms.active !== homeId);
       const { pond, portal } = realms.current;
       prompt.hidden = !(enabled && portal && pond && isInPond(player.position, pond));
-      if (portal) prompt.textContent = `↵  ${portal.label}`;
+      if (portal) {
+        const touch = globalThis.document?.body?.classList?.contains("touch-active");
+        prompt.textContent = touch ? portal.label : `↵  ${portal.label}`;
+      }
       location.textContent = realms.current.location;
       return null;
     },

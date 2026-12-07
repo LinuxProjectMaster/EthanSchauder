@@ -14,6 +14,8 @@ export function createThemeMusic() {
     });
   }
   addEventListener("pointerdown", start);
+  addEventListener("pointerup", start);
+  addEventListener("touchend", start);
   addEventListener("keydown", (event) => {
     if (event.repeat) return;
     if (event.key.toLowerCase() === "m") music.muted = !music.muted;

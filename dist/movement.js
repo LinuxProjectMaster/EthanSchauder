@@ -30,7 +30,7 @@ export function advanceMovement(state, input, dt, cameraOrbit = 0) {
     const up = input.vertical / length;
     const x = right * Math.cos(cameraOrbit) - up * Math.sin(cameraOrbit);
     const z = -right * Math.sin(cameraOrbit) - up * Math.cos(cameraOrbit);
-    const targetSpeed = input.sprint ? RUN_SPEED : WALK_SPEED;
+    const targetSpeed = (input.sprint ? RUN_SPEED : WALK_SPEED) * Math.min(1, length);
     targetVx = x * targetSpeed;
     targetVz = z * targetSpeed;
 

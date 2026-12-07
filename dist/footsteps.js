@@ -53,6 +53,7 @@ export function createFootsteps() {
   };
   addEventListener("keydown", resumeOnInput);
   addEventListener("pointerdown", resumeOnInput);
+  addEventListener("touchend", resumeOnInput);
   addEventListener("keydown", (event) => {
     if (event.key.toLowerCase() !== "m" || event.repeat) return;
     muted = !muted;

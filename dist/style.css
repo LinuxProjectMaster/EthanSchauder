@@ -234,6 +234,37 @@ body {
 .section-copy { position: relative; max-width: 700px; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.8; }
 .section-copy p { margin: 0 0 20px; }
 .section-copy p:last-child { margin-bottom: 0; }
+.section-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  max-width: 960px;
+  margin: 30px 0 6px;
+}
+.section-gallery.single-item {
+  grid-template-columns: minmax(0, 760px);
+}
+.section-gallery[hidden] { display: none; }
+.section-figure {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--section-line);
+  border-radius: 10px;
+  background: #1b1b1b;
+}
+.section-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.section-figure figcaption {
+  margin-top: 10px;
+  color: var(--section-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .section-portrait { display: block; width: 100%; height: auto; border-radius: 4px; }
 .section-portrait[hidden] { display: none; }
 .portrait-page .section-article {

@@ -25,6 +25,22 @@ export const NEURIPS_ARIEL = {
   text: "Earned a silver medal in the NeurIPS Ariel Data Challenge 2025. Developed Bayesian and machine-learning models that predicted exoplanet transmission spectra using Gaussian Process Regression, detrending, and feature engineering, and outperformed 96% of more than 850 competing teams. Extended the model into an applied exoplanet study and presented the research at the Regional Science and Engineering Fair under the mentorship of Dr. Yifan Zhou at UVA Astronomy.",
   technologies:
     "Bayesian modeling · Machine learning · Gaussian Process Regression · Detrending · Feature engineering",
+  gallery: [
+    {
+      src: "./assets/projects/gj1214b-true.png",
+      alt: "True transmission spectrum of exoplanet GJ 1214b in blue from a simulated dataset",
+      caption: "True GJ 1214b transmission spectrum (simulated dataset)",
+      width: 584,
+      height: 455,
+    },
+    {
+      src: "./assets/projects/gj1214b-predicted.png",
+      alt: "Predicted transmission spectrum of exoplanet GJ 1214b in red from a simulated dataset",
+      caption: "Predicted GJ 1214b transmission spectrum (simulated dataset)",
+      width: 584,
+      height: 432,
+    },
+  ],
   url: "https://www.kaggle.com/code/ethanjschauder/submission-pipeline-final",
   linkLabel: "View submission notebook on Kaggle ↗",
 };
@@ -37,6 +53,15 @@ export const CHRONOPEDIA = {
   label: "PROJECT 03 · ACADEMIESHACKS 2025",
   text: "Chronopedia was a time-travelling encyclopedia that reimagined Wikipedia articles for a user-selected year and language. A Flask backend retrieved article content and used DeepSeek with Hugging Face to generate the alternate-time text, which was presented in a Svelte interface. Text-to-speech made the experience more accessible. Ethan built the Flask backend and the gTTS text-to-speech accessibility features.",
   technologies: "Flask · Python · DeepSeek · Hugging Face · Svelte · gTTS",
+  gallery: [
+    {
+      src: "./assets/projects/chronopedia-future.jpg",
+      alt: "Chronopedia rendering the Wikipedia page for Cheese rewritten for the year 3000",
+      caption: "Wikipedia page for Cheese generated for the year 3000",
+      width: 799,
+      height: 381,
+    },
+  ],
   url: "https://devpost.com/software/chronopedia",
 };
 

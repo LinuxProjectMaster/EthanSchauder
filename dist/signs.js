@@ -20,6 +20,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
         <img class="section-portrait" hidden />
         <div class="section-copy"></div>
       </div>
+      <div class="section-gallery" hidden></div>
       <div class="section-technologies"></div>
       <div class="section-links"></div>
     </article>
@@ -117,6 +118,29 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       const paragraph = document.createElement("p");
       paragraph.textContent = text;
       copy.append(paragraph);
+    }
+    const gallery = page.querySelector(".section-gallery");
+    gallery.replaceChildren();
+    const galleryItems = sign.gallery ?? [];
+    gallery.hidden = galleryItems.length === 0;
+    gallery.classList.toggle("single-item", galleryItems.length === 1);
+    for (const item of galleryItems) {
+      const figure = document.createElement("figure");
+      figure.className = "section-figure";
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = item.alt;
+      if (item.width) img.width = item.width;
+      if (item.height) img.height = item.height;
+      img.loading = "lazy";
+      img.decoding = "async";
+      figure.append(img);
+      if (item.caption) {
+        const caption = document.createElement("figcaption");
+        caption.textContent = item.caption;
+        figure.append(caption);
+      }
+      gallery.append(figure);
     }
     const tech = page.querySelector(".section-technologies");
     tech.replaceChildren();

@@ -33,7 +33,7 @@ export function createChronopedia(scene, collisions) {
     ctx.textAlign = "center";
     ctx.fillText(side < 0 ? "THE PAST" : "THE FUTURE", 384, 125);
     ctx.font = "28px Georgia";
-    ctx.fillText(side < 0 ? "1925" : "2080", 384, 184);
+    ctx.fillText(side < 0 ? "1925" : "3000", 384, 184);
     ctx.fillStyle = "#9b9b7d";
     for (let line = 0; line < 11; line++)
       ctx.fillRect(80, 250 + line * 32, 570 - (line % 3) * 45, 4);
@@ -42,6 +42,24 @@ export function createChronopedia(scene, collisions) {
     ctx.fillText("CHRONOPEDIA", 384, 690);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
+    if (side > 0 && typeof Image !== "undefined") {
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = "#e8dec3";
+        ctx.fillRect(52, 224, 664, 420);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(62, 232, 644, 386);
+        const scale = Math.min(628 / img.width, 370 / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, 62 + (644 - w) / 2, 232 + (386 - h) / 2, w, h);
+        ctx.strokeStyle = "#b7a27e";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(62, 232, 644, 386);
+        texture.needsUpdate = true;
+      };
+      img.src = "./assets/projects/chronopedia-future.jpg";
+    }
     const face = new THREE.Mesh(
       new THREE.PlaneGeometry(2.7, 2.96),
       new THREE.MeshBasicMaterial({ map: texture }),

@@ -61,9 +61,33 @@ export function createNeuripsAriel(scene, collisions) {
   context.fillText("SILVER MEDAL · 2025", 80, 695);
   context.fillStyle = "#93aab6";
   context.font = "22px sans-serif";
-  context.fillText("ILLUSTRATIVE SPECTRUM", 1100, 695);
+  context.fillText("GJ 1214b · SIMULATED DATASET", 1040, 695);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  if (typeof Image !== "undefined") {
+    const panels = [
+      { src: "./assets/projects/gj1214b-true.png", x: 75, label: "TRUE SPECTRUM (BLUE)" },
+      { src: "./assets/projects/gj1214b-predicted.png", x: 790, label: "PREDICTED SPECTRUM (RED)" },
+    ];
+    for (const panel of panels) {
+      const img = new Image();
+      img.onload = () => {
+        context.fillStyle = "#253842";
+        context.fillRect(panel.x - 8, 192, 686, 466);
+        context.fillStyle = "#ffffff";
+        context.fillRect(panel.x, 198, 670, 418);
+        const scale = Math.min(654 / img.width, 404 / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        context.drawImage(img, panel.x + (670 - w) / 2, 198 + (418 - h) / 2, w, h);
+        context.fillStyle = "#cfe0ea";
+        context.font = "bold 22px sans-serif";
+        context.fillText(panel.label, panel.x + 8, 646);
+        texture.needsUpdate = true;
+      };
+      img.src = panel.src;
+    }
+  }
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(5.9, 2.85),
     new THREE.MeshBasicMaterial({ map: texture }),

@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { access } from "node:fs/promises";
+import { resolve } from "node:path";
 import * as THREE from "../dist/vendor/three.module.js";
 import { CollisionWorld } from "../dist/collisions.js";
 import { createChronopedia } from "../dist/components/exhibits/chronopedia.js";
@@ -77,4 +79,12 @@ test("project exhibits register solid collision footprints", (t) => {
   const book = { x: -4, z: 42 };
   collisions.move(book, 0, 14, 0.85);
   assert.ok(book.z < 48, "the encyclopedia blocks movement through it");
+});
+
+test("project gallery images exist in dist", async () => {
+  for (const sign of TRAIL_SIGNS) {
+    for (const item of sign.gallery ?? []) {
+      await access(resolve("dist", item.src));
+    }
+  }
 });

@@ -21,9 +21,9 @@ npm test
 
 ## Controls
 
-- W / Up: walk in the direction the otter is facing
-- A / Left and D / Right: turn left or right
-- S / Down: smoothly turn 180 degrees in the last pressed left/right direction (left by default), once per press
+- W / Up: move up the screen
+- A / Left and D / Right: move left or right on screen
+- S / Down: move down the screen
 - Shift: sprint
 - Space: jump
 - Drag: rotate the camera
@@ -57,7 +57,7 @@ All browser modules, assets, fonts, and styles use relative URLs, so the site wo
 | --- | --- |
 | `dist/main.js` | Application composition, player updates, and the animation loop |
 | `dist/camera-intro.js` | Opening one-second close-up and gentle pullback |
-| `dist/movement.js` | Heading-based movement, turn speed, walk/sprint speed, and acceleration |
+| `dist/movement.js` | Camera-relative directional movement, walk/sprint speed, and acceleration |
 | `dist/otter.js` | GLB loading, model normalization, and idle/walk animation blending |
 | `dist/realm-data.js` | Realm IDs, spawn/pond coordinates, and welcome sign copy |
 | `dist/realms.js` | Generic scene activation, component updates, and isolated collision maps |
@@ -84,7 +84,7 @@ All browser modules, assets, fonts, and styles use relative URLs, so the site wo
 | `server.js` | Local Node.js static server |
 | `tests/` | Movement, collisions, trail signs, realm isolation, and journey regression tests |
 
-Walking speed, sprint speed, turn speed, and acceleration are named constants in `movement.js`. Jump speed and gravity are at the top of `main.js`. The otter's collision radius is exported as `OTTER_RADIUS` in `otter.js` and reused by collision tests. Each solid prop registers its footprint next to the mesh that creates it.
+Walking speed, sprint speed, and acceleration are named constants in `movement.js`. Jump speed and gravity are at the top of `main.js`. The otter's collision radius is exported as `OTTER_RADIUS` in `otter.js` and reused by collision tests. Each solid prop registers its footprint next to the mesh that creates it.
 
 Collision movement is subdivided into small steps to prevent tunneling. Multiple contact passes handle neighboring trees and allow sliding. Tree boundaries fit the visible trunks; foliage and trails are passable. The player boundary fits the otter's torso rather than its full tail length. Jumping does not bypass tree trunks. Outer world limits remain in place.
 

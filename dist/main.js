@@ -47,7 +47,6 @@ const journey = createJourney({
   onDepart() {
     controls.clearMovement();
     movement.speed = 0;
-    movement.turnRemaining = 0;
     verticalSpeed = 0;
   },
   onSwitch() {
@@ -78,8 +77,6 @@ function resetPlayer() {
   followCamera.snap();
   movement.heading = Math.PI;
   movement.speed = 0;
-  movement.turnRemaining = 0;
-  movement.lastTurnDirection = 1;
   player.rotation.y = Math.PI;
   player.rotation.x = 0;
   verticalSpeed = 0;
@@ -111,7 +108,9 @@ function updatePlayer(dt, elapsed) {
   }
   const input = controls.movement();
   const previousHeading = movement.heading;
-  const displacement = advanceMovement(movement, input, dt);
+  const displacement = advanceMovement(movement, input, dt, Math.atan2(
+    camera.position.x - player.position.x, camera.position.z - player.position.z,
+  ));
   player.rotation.y = movement.heading;
 
   const previousX = player.position.x;
@@ -137,7 +136,6 @@ function updatePlayer(dt, elapsed) {
     elapsed,
     actualSpeed,
     player.position.y > 0.01,
-    Math.sign(movement.heading - previousHeading),
   );
   const surface = realms.current.getSurfaceAt(player.position.x, player.position.z);
   const inWater = realms.current.pond && isInPond(player.position, realms.current.pond);

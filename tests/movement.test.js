@@ -1,71 +1,59 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import * as THREE from "../dist/vendor/three.module.js";
 import { advanceMovement } from "../dist/movement.js";
 import { createControls } from "../dist/controls.js";
 
-const neutral = { forward: false, turn: 0, turnAround: false, sprint: false };
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9);
+const neutral = { horizontal: 0, vertical: 0, sprint: false };
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
-test("forward follows the head at any heading", () => {
-  for (const heading of [0, 0.62, Math.PI / 2, Math.PI, -1.2]) {
-    const state = { heading, speed: 0 };
-    const delta = advanceMovement(state, { ...neutral, forward: true }, 0.04);
-    close(delta.x, Math.sin(heading) * state.speed * 0.04);
-    close(delta.z, Math.cos(heading) * state.speed * 0.04);
-  }
-});
-
-test("left and right turn in place, and moving turns stay aligned with the head", () => {
-  const left = { heading: 0, speed: 0 },
-    right = { heading: 0, speed: 0 };
-  assert.deepEqual(advanceMovement(left, { ...neutral, turn: 1 }, 0.04), {
-    x: 0,
-    z: 0,
-  });
-  advanceMovement(right, { ...neutral, turn: -1 }, 0.04);
-  close(left.heading, -right.heading);
-  const state = { heading: 0, speed: 6 };
-  const delta = advanceMovement(
-    state,
-    { ...neutral, forward: true, turn: 1 },
-    0.04,
-  );
-  close(Math.atan2(delta.x, delta.z), state.heading);
-});
-
-test("back smoothly turns exactly 180 degrees in the last steering direction", () => {
-  for (const direction of [1, -1]) {
-    for (const dt of [1 / 30, 1 / 60, 1 / 144]) {
-      const state = { heading: 0.7, speed: 6 };
-      advanceMovement(state, { ...neutral, turn: direction }, dt);
-      const start = state.heading;
-      const delta = advanceMovement(state, { ...neutral, turnAround: true }, dt);
-      assert.ok((state.heading - start) * direction > 0);
-      assert.ok(Math.abs(state.heading - start) < Math.PI / 4);
-      assert.deepEqual(delta, { x: 0, z: 0 });
-      for (let frame = 0; state.turnRemaining && frame < 300; frame++) {
-        const previous = state.heading;
-        assert.deepEqual(advanceMovement(state, { ...neutral, forward: true }, dt), { x: 0, z: 0 });
-        assert.ok((state.heading - previous) * direction > 0);
-        assert.equal(state.speed, 0);
+test("all four directions follow the screen at any camera orbit and starting heading", () => {
+  for (const orbit of [0, 0.62, Math.PI / 2, Math.PI + 0.62, -1.2]) {
+    const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 220);
+    camera.position.set(Math.sin(orbit) * 17, 14, Math.cos(orbit) * 17);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const origin = new THREE.Vector3().project(camera);
+    for (const heading of [0, 1.5, Math.PI]) {
+      for (const [horizontal, vertical] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const state = { heading, speed: 0 };
+        const delta = advanceMovement(state, { ...neutral, horizontal, vertical }, 0.04, orbit);
+        const projected = new THREE.Vector3(delta.x, 0, delta.z).project(camera);
+        if (horizontal) {
+          assert.ok((projected.x - origin.x) * horizontal > 0);
+          close(projected.y, origin.y);
+        } else {
+          assert.ok((projected.y - origin.y) * vertical > 0);
+          close(projected.x, origin.x);
+        }
+        close(Math.atan2(delta.x, delta.z), state.heading);
       }
-      assert.equal(state.turnRemaining, 0);
-      close(state.heading, start + direction * Math.PI);
-      const next = advanceMovement(state, { ...neutral, forward: true }, dt);
-      assert.ok(next.x * Math.sin(start) + next.z * Math.cos(start) < 0);
     }
   }
 });
 
-test("another back press during a turn does not extend the half turn", () => {
-  const state = { heading: 0, speed: 0 };
-  for (let frame = 0; frame < 60; frame++) {
-    advanceMovement(state, { ...neutral, turnAround: frame < 2 }, 1 / 30);
-  }
-  close(state.heading, Math.PI);
+test("diagonal input keeps the same travel speed and sprint is faster", () => {
+  const move = (input) => {
+    const state = { heading: 0, speed: 0 };
+    const delta = advanceMovement(state, { ...neutral, ...input }, 0.04);
+    return Math.hypot(delta.x, delta.z);
+  };
+  close(move({ vertical: 1 }), move({ vertical: 1, horizontal: 1 }));
+  assert.ok(move({ vertical: 1, sprint: true }) > move({ vertical: 1 }));
 });
 
-test("back is queued once per press, including autorepeat and alternate back keys", (t) => {
+test("reversing direction moves immediately without a turning phase", () => {
+  const state = { heading: 0, speed: 6 };
+  advanceMovement(state, { ...neutral, vertical: 1 }, 0.04);
+  const delta = advanceMovement(state, { ...neutral, vertical: -1 }, 0.04);
+  assert.ok(delta.z > 0);
+  const heading = state.heading;
+  for (let i = 0; i < 60; i++) advanceMovement(state, neutral, 0.04);
+  assert.equal(state.speed, 0);
+  assert.equal(state.heading, heading);
+});
+
+test("WASD and arrow keys hold directions, cancel opposites, and clear on blur or reset", (t) => {
   const events = new Map();
   const original = globalThis.addEventListener;
   globalThis.addEventListener = (name, fn) => events.set(name, fn);
@@ -73,28 +61,28 @@ test("back is queued once per press, including autorepeat and alternate back key
     if (original) globalThis.addEventListener = original;
     else delete globalThis.addEventListener;
   });
-  const canvas = { style: {}, addEventListener() {} };
-  const controls = createControls(canvas, () => {});
-  const keydown = (key) =>
-    events.get("keydown")({ key, repeat: false, preventDefault() {} });
-  keydown("s");
-  assert.equal(controls.movement().turnAround, true);
-  assert.equal(controls.movement().turnAround, false);
-  events.get("keydown")({ key: "s", repeat: true, preventDefault() {} });
-  keydown("ArrowDown");
-  assert.equal(controls.movement().turnAround, false);
-  events.get("keyup")({ key: "s" });
-  events.get("keyup")({ key: "ArrowDown" });
-  keydown("ArrowDown");
-  assert.equal(controls.movement().turnAround, true);
-  keydown("a");
-  keydown("d");
-  assert.equal(controls.movement().lastTurnDirection, -1);
-  events.get("keyup")({ key: "d" });
-  events.get("keydown")({ key: "a", repeat: true, preventDefault() {} });
-  assert.equal(controls.movement().lastTurnDirection, -1, "autorepeat cannot replace the last pressed direction");
-  keydown("ArrowLeft");
-  assert.equal(controls.movement().lastTurnDirection, 1);
-  controls.reset();
-  assert.equal(controls.movement().lastTurnDirection, 1);
+  const controls = createControls({ style: {}, addEventListener() {} }, () => {});
+  const keydown = (key) => events.get("keydown")({ key, repeat: false, preventDefault() {} });
+  const keyup = (key) => events.get("keyup")({ key });
+  for (const [keys, horizontal, vertical] of [
+    [["w", "ArrowUp"], 0, 1], [["s", "ArrowDown"], 0, -1],
+    [["a", "ArrowLeft"], -1, 0], [["d", "ArrowRight"], 1, 0],
+  ]) {
+    for (const key of keys) {
+      keydown(key);
+      assert.deepEqual(controls.movement(), { horizontal, vertical, sprint: false });
+      assert.deepEqual(controls.movement(), { horizontal, vertical, sprint: false });
+      keyup(key);
+      assert.deepEqual(controls.movement(), neutral);
+    }
+  }
+  for (const key of ["w", "s", "a", "d"]) keydown(key);
+  assert.deepEqual(controls.movement(), neutral);
+  for (const clear of [() => events.get("blur")(), () => controls.clearMovement(), () => controls.reset()]) {
+    keydown("w");
+    keydown("Shift");
+    assert.equal(controls.movement().sprint, true);
+    clear();
+    assert.deepEqual(controls.movement(), neutral);
+  }
 });

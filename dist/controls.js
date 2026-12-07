@@ -8,8 +8,6 @@ export function createControls(canvas, onReset) {
     orbit: 0.62,
     ...PLAY_CAMERA,
     jumpQueued: false,
-    turnAroundQueued: false,
-    lastTurnDirection: 1,
   };
   let pointer = null;
 
@@ -18,13 +16,6 @@ export function createControls(canvas, onReset) {
     const key = event.key.toLowerCase();
     if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key))
       event.preventDefault();
-    const isBack = key === "s" || key === "arrowdown";
-    const backHeld = keys.has("s") || keys.has("arrowdown");
-    if (isBack && !event.repeat && !backHeld) state.turnAroundQueued = true;
-    if (!event.repeat) {
-      if (key === "a" || key === "arrowleft") state.lastTurnDirection = 1;
-      if (key === "d" || key === "arrowright") state.lastTurnDirection = -1;
-    }
     keys.add(key);
     if (key === " " && !event.repeat) state.jumpQueued = true;
     if (key === "r" && !event.repeat) onReset();
@@ -33,7 +24,6 @@ export function createControls(canvas, onReset) {
   addEventListener("blur", () => {
     keys.clear();
     pointer = null;
-    state.turnAroundQueued = false;
     state.jumpQueued = false;
   });
 
@@ -75,22 +65,19 @@ export function createControls(canvas, onReset) {
   return {
     state,
     movement() {
-      const turnAround = state.turnAroundQueued;
-      state.turnAroundQueued = false;
       return {
-        forward: keys.has("w") || keys.has("arrowup"),
-        turn:
-          Number(keys.has("a") || keys.has("arrowleft")) -
-          Number(keys.has("d") || keys.has("arrowright")),
-        turnAround,
-        lastTurnDirection: state.lastTurnDirection,
+        horizontal:
+          Number(keys.has("d") || keys.has("arrowright")) -
+          Number(keys.has("a") || keys.has("arrowleft")),
+        vertical:
+          Number(keys.has("w") || keys.has("arrowup")) -
+          Number(keys.has("s") || keys.has("arrowdown")),
         sprint: keys.has("shift"),
       };
     },
     clearMovement() {
       keys.clear();
       state.jumpQueued = false;
-      state.turnAroundQueued = false;
     },
     reset() {
       keys.clear();
@@ -98,8 +85,6 @@ export function createControls(canvas, onReset) {
         orbit: 0.62,
         ...PLAY_CAMERA,
         jumpQueued: false,
-        turnAroundQueued: false,
-        lastTurnDirection: 1,
       });
     },
   };

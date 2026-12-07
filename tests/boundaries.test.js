@@ -43,7 +43,7 @@ test("forward movement and trail arrows lead up the default projects view", () =
   camera.updateMatrixWorld();
   const origin = new THREE.Vector3().project(camera);
   const movement = { heading: 0, speed: 6 };
-  const delta = advanceMovement(movement, { forward: true, turn: 0 }, 0.04);
+  const delta = advanceMovement(movement, { horizontal: 0, vertical: 1 }, 0.04, orbit);
   const next = new THREE.Vector3(delta.x, 0, delta.z).project(camera);
   assert.ok(next.y > origin.y, "forward movement projects above the starting point");
   const arrowTip = new THREE.Vector3(0, 0, 1).project(camera);

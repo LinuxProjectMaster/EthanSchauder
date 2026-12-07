@@ -24,11 +24,11 @@ export function createGroundText(
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     let size = lineHeight * 0.88;
-    context.font = `800 ${size}px sans-serif`;
+    context.font = `600 ${size}px "Bitcount Grid Double", sans-serif`;
     const measured = context.measureText(line).width;
     if (measured > canvas.width * 0.96)
       size *= (canvas.width * 0.96) / measured;
-    context.font = `800 ${size}px sans-serif`;
+    context.font = `600 ${size}px "Bitcount Grid Double", sans-serif`;
     context.fillText(line, canvas.width / 2, lineHeight * (index + 0.5));
   }
   const texture = new THREE.CanvasTexture(canvas);

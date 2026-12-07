@@ -28,6 +28,15 @@ const followCamera = createFollowCamera(camera, reducedMotion);
 createThemeMusic();
 const footsteps = createFootsteps();
 const tutorial = createTutorial();
+try {
+  await Promise.race([
+    Promise.all([
+      document.fonts?.load('500 48px "Bitcount Grid Double"'),
+      document.fonts?.load('600 48px "Bitcount Grid Double"'),
+    ]),
+    new Promise((resolve) => setTimeout(resolve, 1500)),
+  ]);
+} catch {}
 const realms = createRealms(scene);
 const signs = createSignReader(realms.allSigns, (rock) => {
   realms.current.onSignActivate?.(rock);

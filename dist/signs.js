@@ -91,7 +91,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
     const title = sign.pageTitle ?? sign.title.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
     page.querySelector("h1").textContent = title;
     const eyebrow = page.querySelector(".section-eyebrow");
-    eyebrow.textContent = sign.label ?? "A LITTLE FURTHER ALONG THE TRAIL";
+    eyebrow.textContent = sign.label ?? "";
     eyebrow.hidden = !eyebrow.textContent;
     const copy = page.querySelector(".section-copy");
     copy.replaceChildren();

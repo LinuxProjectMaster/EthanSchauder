@@ -23,9 +23,9 @@ export function createSignboards(scene, collisions, signData) {
     context.strokeRect(15, 15, 738, 226);
     context.fillStyle = "#42563c";
     context.textAlign = "center";
-    context.font = "bold 34px sans-serif";
+    context.font = '600 34px "Bitcount Grid Double", sans-serif';
     context.fillText(sign.title, 384, 113);
-    context.font = "24px sans-serif";
+    context.font = '500 24px "Bitcount Grid Double", sans-serif';
     context.fillText("↵", 384, 181);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;

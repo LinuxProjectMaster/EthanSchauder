@@ -12,6 +12,8 @@ const types = {
   ".mp3": "audio/mpeg",
   ".m4a": "audio/mp4",
   ".ogg": "audio/ogg",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 http
   .createServer(async (req, res) => {

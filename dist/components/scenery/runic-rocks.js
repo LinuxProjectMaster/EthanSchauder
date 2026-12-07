@@ -49,7 +49,7 @@ export function createRunicRocks(scene, rocks) {
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.MeshStandardMaterial({ map: texture, transparent: true,
-      emissive: "#c179ff", emissiveMap: texture, emissiveIntensity: .15,
+      emissive: "#c179ff", emissiveMap: texture, emissiveIntensity: .35,
       roughness: .85, depthWrite: false });
     const rune = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.65), material);
     rune.rotation.x = -Math.PI / 2;
@@ -69,7 +69,7 @@ export function createRunicRocks(scene, rocks) {
       for (const entry of entries) {
         const lit = enabled && (entry.rock === active || (position && isOnRune(position, entry.rock)));
         entry.charge += ((lit ? 1 : 0) - entry.charge) * .12;
-        entry.material.emissiveIntensity = .15 + entry.charge * (2.7 + Math.sin(elapsed * 5) * .3);
+        entry.material.emissiveIntensity = .35 + entry.charge * (2.7 + Math.sin(elapsed * 5) * .3);
         entry.light.intensity = entry.charge * 7;
       }
       if (!enabled || (position && !rocks.some((rock) => isOnRune(position, rock)))) active = null;

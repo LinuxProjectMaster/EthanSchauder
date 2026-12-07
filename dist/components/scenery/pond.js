@@ -9,8 +9,8 @@ export function createPond(scene, collisions, pond) {
   rim.scale.set(pond.radiusX + 0.5, 1, pond.radiusZ + 0.5);
   const water = new THREE.Mesh(
     new THREE.CircleGeometry(1, 96),
-    new THREE.MeshStandardMaterial({ color: "#5fa7a3", roughness: 0.2,
-      metalness: 0.18, transparent: true, opacity: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: "#488a8c", roughness: 0.14,
+      metalness: 0.32, transparent: true, opacity: 0.88 }),
   );
   water.name = "pond-water";
   water.rotation.x = -Math.PI / 2;

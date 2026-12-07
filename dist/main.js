@@ -22,7 +22,7 @@ loadingScreen.show();
 const loadingStarted = performance.now();
 let bootReady = false;
 let startupRevealAt = null;
-const { scene, renderer, camera } = createWorldView(document.getElementById("world"));
+const { scene, renderer, camera, update: updateWorldView } = createWorldView(document.getElementById("world"));
 const followCamera = createFollowCamera(camera, reducedMotion);
 
 createThemeMusic();
@@ -182,6 +182,7 @@ function animate() {
   }
   updatePlayer(dt, elapsed);
   followCamera.update(dt, elapsed, player.position, realms.current.cameraOrbit, controls.state);
+  updateWorldView(player.position, elapsed, reducedMotion);
   renderer.render(scene, camera);
 }
 

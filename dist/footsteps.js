@@ -71,7 +71,7 @@ export function createFootsteps() {
       grassGain = context.createGain();
       grassGain.gain.value = 0;
       grassSource.connect(grassGain).connect(master);
-      // Run the complete six-second recording, never random per-paw fragments.
+      // Loop the complete grass recording smoothly rather than chopping into fragments.
       grassSource.start(context.currentTime);
     }
     if (active !== grassActive && grassGain) {

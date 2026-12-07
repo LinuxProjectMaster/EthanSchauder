@@ -17,11 +17,7 @@ The WAV copies are converted to mono PCM, leading silence trimmed, and peak norm
 
 ## Current grass sound
 
-The active grass sound is the user-supplied `ElevenLabs_Generation_4.ogg`, copied as `grass-user.ogg` and converted into `grass-user.wav` for browser compatibility. This supplied recording is not covered by Kenney's CC0 notice above. Its original recording level was very quiet; the WAV is converted to mono, DC offset removed, peak-normalized to 0.85, and given short edge fades. Short random sections play at near-original pitch, with increased grass volume. The path sound remains Kenney's softened concrete recording.
-
-### Playback correction
-
-The active grass WAV now preserves all six seconds and both stereo channels, with gain normalization and only 8 ms edge fades. It plays as one continuous loop at exactly 1× speed, without per-step slices, random offsets, pitch variation, or low-pass filtering. Movement and surface transitions smoothly fade its volume.
+The active grass sound is "Rustling Grass 2" by freesound_community (https://pixabay.com/sound-effects/nature-rustling-grass-2-101283/ · https://pixabay.com/users/freesound_community-46691455/), converted into `grass-user.wav` (48 kHz mono PCM, silence padding trimmed, DC offset removed, peak-normalized to 0.90, with 6 ms edge fades) for seamless looping at 1× speed. Movement and surface transitions smoothly fade its volume. The path sound remains Kenney's softened concrete recording.
 
 ## Theme music
 

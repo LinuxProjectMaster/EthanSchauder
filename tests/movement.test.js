@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../dist/vendor/three.module.js";
-import { advanceMovement } from "../dist/movement.js";
+import { advanceMovement, stopMovement } from "../dist/movement.js";
 import { createControls } from "../dist/controls.js";
 
 const neutral = { horizontal: 0, vertical: 0, sprint: false };
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
-test("all four directions follow the screen at any camera orbit and starting heading", () => {
+test("all four directions follow the screen and smoothly turn the otter to face travel", () => {
   for (const orbit of [0, 0.62, Math.PI / 2, Math.PI + 0.62, -1.2]) {
     const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 220);
     camera.position.set(Math.sin(orbit) * 17, 14, Math.cos(orbit) * 17);
@@ -26,7 +26,17 @@ test("all four directions follow the screen at any camera orbit and starting hea
           assert.ok((projected.y - origin.y) * vertical > 0);
           close(projected.x, origin.x);
         }
-        close(Math.atan2(delta.x, delta.z), state.heading);
+        const travelHeading = Math.atan2(delta.x, delta.z);
+        const initialGap = Math.abs(Math.atan2(Math.sin(travelHeading - heading), Math.cos(travelHeading - heading)));
+        if (initialGap > 0.05) {
+          const remainingGap = Math.abs(Math.atan2(Math.sin(travelHeading - state.heading), Math.cos(travelHeading - state.heading)));
+          assert.ok(remainingGap > 0 && remainingGap < initialGap, "heading turns smoothly instead of snapping in one frame");
+        }
+        for (let i = 0; i < 30; i++) {
+          advanceMovement(state, { ...neutral, horizontal, vertical }, 0.04, orbit);
+        }
+        const finalGap = Math.abs(Math.atan2(Math.sin(travelHeading - state.heading), Math.cos(travelHeading - state.heading)));
+        assert.ok(finalGap < 1e-3, `expected heading to converge, gap=${finalGap}`);
       }
     }
   }
@@ -42,15 +52,25 @@ test("diagonal input keeps the same travel speed and sprint is faster", () => {
   assert.ok(move({ vertical: 1, sprint: true }) > move({ vertical: 1 }));
 });
 
-test("reversing direction moves immediately without a turning phase", () => {
-  const state = { heading: 0, speed: 6 };
+test("reversing direction smoothly curves velocity and rotates heading without snapping", () => {
+  const state = { heading: Math.PI, speed: 6 };
   advanceMovement(state, { ...neutral, vertical: 1 }, 0.04);
-  const delta = advanceMovement(state, { ...neutral, vertical: -1 }, 0.04);
+  advanceMovement(state, { ...neutral, vertical: -1 }, 0.04);
+  assert.ok(Math.abs(state.heading) > 0.1 && Math.abs(Math.abs(state.heading) - Math.PI) > 0.1);
+  let delta = { x: 0, z: 0 };
+  for (let i = 0; i < 4; i++) {
+    delta = advanceMovement(state, { ...neutral, vertical: -1 }, 0.04);
+  }
   assert.ok(delta.z > 0);
+  for (let i = 0; i < 30; i++) advanceMovement(state, { ...neutral, vertical: -1 }, 0.04);
   const heading = state.heading;
   for (let i = 0; i < 60; i++) advanceMovement(state, neutral, 0.04);
   assert.equal(state.speed, 0);
   assert.equal(state.heading, heading);
+  advanceMovement(state, { ...neutral, horizontal: 1 }, 0.04);
+  assert.ok(state.speed > 0);
+  stopMovement(state, Math.PI);
+  assert.deepEqual(state, { heading: Math.PI, speed: 0, vx: 0, vz: 0 });
 });
 
 test("WASD and arrow keys hold directions, cancel opposites, and clear on blur or reset", (t) => {

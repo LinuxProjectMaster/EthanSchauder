@@ -3,7 +3,7 @@ import { createTutorial } from "./tutorial.js";
 import { createOtter } from "./otter.js";
 import { createControls } from "./controls.js";
 import { createFootsteps } from "./footsteps.js";
-import { advanceMovement } from "./movement.js";
+import { advanceMovement, stopMovement } from "./movement.js";
 import { createThemeMusic } from "./theme-music.js";
 import { createSignReader } from "./signs.js";
 import { createRealms } from "./realms.js";
@@ -37,7 +37,7 @@ const signs = createSignReader(realms.allSigns, (rock) => {
 const otter = await createOtter(scene);
 const player = otter.root;
 player.position.copy(SPAWN);
-const movement = { heading: Math.PI, speed: 0 };
+const movement = { heading: Math.PI, speed: 0, vx: 0, vz: 0 };
 player.rotation.y = Math.PI;
 let verticalSpeed = 0;
 const controls = createControls(renderer.domElement, resetPlayer);
@@ -46,11 +46,11 @@ const journey = createJourney({
   canInteract: () => !signs.isOpen && bootReady,
   onDepart() {
     controls.clearMovement();
-    movement.speed = 0;
+    stopMovement(movement);
     verticalSpeed = 0;
   },
   onSwitch() {
-    movement.heading = realms.current.heading;
+    stopMovement(movement, realms.current.heading);
     player.rotation.y = movement.heading;
     player.rotation.x = 0;
     controls.clearMovement();
@@ -75,8 +75,7 @@ function resetPlayer() {
   realms.activate(HOME);
   player.position.copy(SPAWN);
   followCamera.snap();
-  movement.heading = Math.PI;
-  movement.speed = 0;
+  stopMovement(movement, Math.PI);
   player.rotation.y = Math.PI;
   player.rotation.x = 0;
   verticalSpeed = 0;
@@ -101,7 +100,7 @@ function updatePlayer(dt, elapsed) {
   shadow.visible = true;
   if (!worldReady || signs.isOpen) {
     controls.clearMovement();
-    movement.speed = 0;
+    stopMovement(movement);
     otter.update(dt, elapsed, 0, false);
     footsteps.update("grass", 0, false);
     return;
@@ -131,11 +130,16 @@ function updatePlayer(dt, elapsed) {
   verticalSpeed -= GRAVITY * dt;
   player.position.y = Math.max(0, player.position.y + verticalSpeed * dt);
   if (player.position.y === 0) verticalSpeed = 0;
+  const turned = Math.atan2(
+    Math.sin(movement.heading - previousHeading),
+    Math.cos(movement.heading - previousHeading),
+  );
   const pawContact = otter.update(
     dt,
     elapsed,
     actualSpeed,
     player.position.y > 0.01,
+    Math.abs(turned) > 0.005 ? Math.sign(turned) : 0,
   );
   const surface = realms.current.getSurfaceAt(player.position.x, player.position.z);
   const inWater = realms.current.pond && isInPond(player.position, realms.current.pond);
@@ -146,7 +150,7 @@ function updatePlayer(dt, elapsed) {
   );
   if (pawContact && worldReady && !inWater) footsteps.play(surface, actualSpeed);
   tutorial.update({ enabled: tutorialEnabled, dt, traveled: actualSpeed * dt,
-    turned: movement.heading - previousHeading, height: player.position.y });
+    turned, height: player.position.y });
   shadow.position.set(player.position.x, 0.045, player.position.z);
   shadow.scale.setScalar(1 + player.position.y * 0.15);
   shadow.material.opacity = inWater ? 0 : 0.16 / (1 + player.position.y);

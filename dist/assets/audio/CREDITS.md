@@ -25,4 +25,4 @@ The active grass WAV now preserves all six seconds and both stereo channels, wit
 
 ## Theme music
 
-The active theme song is the user-provided track bundled as `theme.mp3`. It plays in full on a loop at a gentle volume, starting after the first keyboard or pointer interaction. No CC0 claim is made for this user-provided track.
+The active theme song is "Fantasy RPG Exploration V2" by RubyZephyr (https://pixabay.com/users/rubyzephyr-53081933/), bundled as `theme.mp3`. It plays in full on a loop at a gentle volume, starting after the first keyboard or pointer interaction. No CC0 claim is made for this user-provided track.

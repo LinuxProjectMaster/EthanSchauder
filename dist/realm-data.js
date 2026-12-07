@@ -14,11 +14,13 @@ export const HOME_SIGNS = [
   },
   {
     x: 0, z: 0, title: "CREDITS", pageTitle: "Credits", routeAliases: ["interests", "behind-the-scenes"], label: "",
-    text: "This portfolio is a little world you can explore. It uses WebGL and Three.js for the 3D scenery, lighting, camera, and animation, with HTML, CSS, and JavaScript for the interface.\n\nEach scene is assembled from reusable components: terrain, ponds, signs, glowing runes, and project exhibits. Walk onto a rune to read a page, or dive into the pond to explore my projects.\n\nThe animated otter comes from Cozy Animals 3D Models by Gamideo (dragofive), released under CC0.\n\nBuilt with help from ChatGPT for coding, design iteration, and debugging.\n\nHeavily inspired by the portfolio site of Bruno Simon—check his site out, it’s insane!",
+    text: "This portfolio is a little world you can explore. It uses WebGL and Three.js for the 3D scenery, lighting, camera, and animation, with HTML, CSS, and JavaScript for the interface.\n\nThe animated otter comes from Cozy Animals 3D Models by Gamideo (dragofive), released under CC0.\n\nThe background music is “Fantasy RPG Exploration V2” by RubyZephyr on Pixabay. Path footsteps come from Kenney’s Impact Sounds (CC0), and grass footsteps were generated with ElevenLabs.\n\nBuilt with help from ChatGPT and Antigravity for coding, design iteration, and debugging.\n\nHeavily inspired by the portfolio site of Bruno Simon—check his site out, it’s insane!",
     technologies: "WebGL · Three.js · JavaScript · HTML · CSS",
     links: [
       { label: "Bruno Simon’s portfolio ↗", url: "https://bruno-simon.com/" },
       { label: "Otter model by Gamideo (CC0) ↗", url: "https://dragofive.itch.io/cozy-animals-3d" },
+      { label: "Music by RubyZephyr on Pixabay ↗", url: "https://pixabay.com/users/rubyzephyr-53081933/" },
+      { label: "Kenney Impact Sounds (CC0) ↗", url: "https://kenney.nl/assets/impact-sounds" },
       { label: "ChatGPT ↗", url: "https://chatgpt.com/" },
     ],
   },

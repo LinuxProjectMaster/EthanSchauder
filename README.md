@@ -96,7 +96,7 @@ The otter asset source and license are recorded in `dist/assets/otter-CREDITS.md
 
 Grass footsteps use the user-supplied ElevenLabs recording, normalized and played louder. Path footsteps use Kenney’s CC0 recording. Both are bundled as browser-compatible WAV files. Audio starts after keyboard or pointer input. Grass plays the full six-second stereo recording at original speed with smooth volume fades. Path sounds follow paw contacts. Actual travel gates playback so idle, airborne, and fully blocked movement stay quiet. See `dist/assets/audio/CREDITS.md` for sources and edits.
 
-Sleep music is bundled in `dist/assets/audio/sleep-theme.m4a`. It loops after the first interaction. Nearby signs show an Enter prompt; reading pauses the otter, and Enter or Escape returns to the world.
+Theme music is bundled in `dist/assets/audio/theme.mp3`. It loops after the first interaction. Nearby signs show an Enter prompt; reading pauses the otter, and Enter or Escape returns to the world.
 
 ## Portfolio
 

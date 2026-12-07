@@ -1,4 +1,4 @@
-/** Luminous violet-gold rune embers that veil the world, reveal the preloaded page, and dissolve. */
+/** Luminous violet-gold rune embers that smoothly veil the world, then dissolve over the emerging page. */
 export function createRuneDust() {
   const canvas = document.createElement("canvas");
   canvas.id = "rune-dust";
@@ -36,10 +36,11 @@ export function createRuneDust() {
       cancel();
       const run = generation;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const duration = reduced ? 280 : 1150;
+      const duration = reduced ? 280 : 1080;
+      const coverAt = 0.52;
       const started = performance.now();
       let covered = false;
-      mistDark ??= makeGlow("17,17,22", 0.78);
+      mistDark ??= makeGlow("17,17,22", 0.8);
       mistViolet ??= makeGlow("58,32,88", 0.55);
       emberViolet ??= makeGlow("212,156,255", 0.92);
       emberGold ??= makeGlow("255,212,146", 0.88);
@@ -49,7 +50,7 @@ export function createRuneDust() {
         radius: Math.sqrt(((i * 73) % 191) / 191),
         depth: 0.4 + ((i * 37) % 101) / 101,
         size: 0.8 + ((i * 17) % 13) / 6,
-        delay: (i % 9) * 0.012,
+        delay: (i % 9) * 0.01,
         kind: i % 6 === 0 ? "mist" : i % 5 === 0 ? "gold" : "violet",
       }));
 
@@ -75,43 +76,40 @@ export function createRuneDust() {
             covered = true;
             onCovered?.();
           }
-          const alpha = p < 0.5 ? p * 2 : (1 - p) * 2;
-          context.fillStyle = `rgba(17, 17, 17, ${alpha})`;
-          context.fillRect(0, 0, w, h);
+          if (!covered) {
+            context.fillStyle = `rgba(17, 17, 17, ${Math.min(1, p * 2)})`;
+            context.fillRect(0, 0, w, h);
+          }
         } else {
-          // Phase 1 (0 -> 0.56): veil expands from the rune to cover the 3D world in #111111.
-          // Phase 2 (0.56 -> 1): veil fades away to reveal the already-loaded #section-page underneath.
-          if (p < 0.56) {
-            const coverP = p / 0.56;
-            const maxR = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y)) * 1.15;
-            const veilProgress = Math.pow(coverP, 1.25);
-            const innerR = maxR * Math.max(0, veilProgress * 1.22 - 0.22);
-            const outerR = Math.max(12, maxR * veilProgress);
+          // Before coverAt: smoothly engulf the entire viewport in #111111 from the rune outward.
+          // At coverAt: #section-page takes over the solid #111111 background and eases its content in
+          // while only the luminous violet/gold embers remain drifting over the page.
+          if (p < coverAt) {
+            const coverP = p / coverAt;
+            const eased = 1 - Math.pow(1 - coverP, 2.4);
+            const maxR = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y)) * 1.45;
+            const innerR = maxR * Math.max(0, eased * 1.15 - 0.15);
+            const outerR = Math.max(18, maxR * eased);
             const veil = context.createRadialGradient(origin.x, origin.y, innerR, origin.x, origin.y, outerR);
             veil.addColorStop(0, "rgba(17, 17, 17, 1)");
-            veil.addColorStop(0.55, `rgba(24, 18, 34, ${0.88 * Math.min(1, coverP * 2)})`);
+            veil.addColorStop(0.5, `rgba(24, 18, 34, ${0.92 * Math.min(1, coverP * 2.4)})`);
             veil.addColorStop(1, "rgba(17, 17, 17, 0)");
             context.fillStyle = veil;
             context.fillRect(0, 0, w, h);
-            if (coverP > 0.72) {
-              context.fillStyle = `rgba(17, 17, 17, ${(coverP - 0.72) / 0.28})`;
+            if (coverP > 0.6) {
+              const solid = (coverP - 0.6) / 0.4;
+              context.fillStyle = `rgba(17, 17, 17, ${solid * solid * (3 - 2 * solid)})`;
               context.fillRect(0, 0, w, h);
             }
-          } else {
-            if (!covered) {
-              covered = true;
-              onCovered?.();
-            }
-            const revealP = (p - 0.56) / 0.44;
-            const eased = revealP * revealP * (3 - 2 * revealP);
-            context.fillStyle = `rgba(17, 17, 17, ${Math.max(0, 1 - eased)})`;
-            context.fillRect(0, 0, w, h);
+          } else if (!covered) {
+            covered = true;
+            onCovered?.();
           }
 
-          if (p < 0.65) {
-            const ringP = p / 0.65;
-            const ringR = 14 + Math.pow(ringP, 0.72) * Math.min(w, h) * 0.48;
-            const ringAlpha = (1 - ringP) * 0.75;
+          if (p < 0.56) {
+            const ringP = p / 0.56;
+            const ringR = 14 + Math.pow(ringP, 0.72) * Math.min(w, h) * 0.46;
+            const ringAlpha = (1 - ringP) * 0.72;
             context.save();
             context.globalCompositeOperation = "lighter";
             context.strokeStyle = `rgba(218, 172, 255, ${ringAlpha})`;
@@ -122,12 +120,13 @@ export function createRuneDust() {
             context.restore();
           }
 
-          const spread = Math.hypot(w, h) * Math.pow(p, 1.1) * 0.72;
-          const cx = origin.x + (w / 2 - origin.x) * Math.pow(p, 0.85);
-          const cy = origin.y + (h * 0.44 - origin.y) * Math.pow(p, 0.85);
-          const globalFade = p < 0.64 ? 1 : Math.max(0, 1 - (p - 0.64) / 0.36);
+          const spread = Math.hypot(w, h) * Math.pow(p, 1.05) * 0.72;
+          const cx = origin.x + (w / 2 - origin.x) * Math.pow(p, 0.8);
+          const cy = origin.y + (h * 0.44 - origin.y) * Math.pow(p, 0.8);
+          const globalFade = p < 0.56 ? 1 : Math.max(0, 1 - (p - 0.56) / 0.44);
 
           for (const particle of particles) {
+            if (covered && particle.kind === "mist") continue;
             const age = Math.max(0, p - particle.delay);
             if (age === 0) continue;
             const angle = particle.phase + age * (4.2 - particle.depth * 1.3);
@@ -141,16 +140,16 @@ export function createRuneDust() {
             if (particle.kind === "mist") {
               const size = (28 + age * 140) * particle.depth;
               context.globalCompositeOperation = "source-over";
-              context.globalAlpha = fade * 0.36;
+              context.globalAlpha = fade * 0.34;
               context.drawImage(particle.phase % 2 > 1 ? mistViolet : mistDark, x - size, y - size * 0.65, size * 2, size * 1.3);
             } else {
               const size = particle.size * particle.depth;
               const isGold = particle.kind === "gold";
               context.globalCompositeOperation = "lighter";
-              context.globalAlpha = fade * 0.78;
+              context.globalAlpha = fade * (covered ? 0.58 : 0.78);
               context.drawImage(isGold ? emberGold : emberViolet, x - size * 4.5, y - size * 4.5, size * 9, size * 9);
 
-              context.strokeStyle = isGold ? `rgba(255, 228, 178, ${fade * 0.6})` : `rgba(226, 186, 255, ${fade * 0.65})`;
+              context.strokeStyle = isGold ? `rgba(255, 228, 178, ${fade * 0.55})` : `rgba(226, 186, 255, ${fade * 0.6})`;
               context.lineWidth = Math.max(0.7, size * 0.55);
               context.lineCap = "round";
               context.beginPath();

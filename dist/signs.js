@@ -29,6 +29,10 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       <p>Explore the world to discover other pages.</p>
     </footer>`;
   document.body.append(page);
+  page.querySelector(".section-return").addEventListener("click", (event) => {
+    event.preventDefault();
+    returnToWorld();
+  });
   const slug = (sign) => sign.projectId ?? sign.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const route = (sign) => `#/section/${slug(sign)}`;
   const dust = createRuneDust();
@@ -48,15 +52,52 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
   let lastFocus = null;
   const inertElements = new Map();
   let pageAnimation;
+  let contentAnimations = [];
   let closing = false;
   let prepareBehindDust = false;
+
+  function cancelAnimations() {
+    pageAnimation?.cancel();
+    pageAnimation = null;
+    for (const anim of contentAnimations) anim.cancel();
+    contentAnimations = [];
+  }
+
+  function revealPageContent() {
+    cancelAnimations();
+    page.style.opacity = "1";
+    page.style.transform = "none";
+    const article = page.querySelector(".section-article");
+    const footer = page.querySelector(".section-footer");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      article.style.opacity = "";
+      article.style.transform = "";
+      footer.style.opacity = "";
+      return;
+    }
+    contentAnimations = [
+      article.animate(
+        [
+          { opacity: 0, transform: "translateY(18px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 480, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" },
+      ),
+      footer.animate(
+        [
+          { opacity: 0, transform: "translateY(10px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 420, delay: 90, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" },
+      ),
+    ];
+  }
 
   function transitionPage(entering, onComplete = () => {}, behindDust = false) {
     // Capture the current frame before cancelling, so rapid Back/Forward stays continuous.
     const opacity = page.hidden ? 0 : Number(getComputedStyle(page).opacity);
     const transform = page.hidden ? "translateY(16px)" : getComputedStyle(page).transform;
-    pageAnimation?.cancel();
-    pageAnimation = null;
+    cancelAnimations();
     page.hidden = false;
     if (behindDust) {
       // Keep the page hidden at opacity 0 while loading underneath the expanding dust veil.
@@ -74,9 +115,9 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
     }
     pageAnimation = page.animate([
       { opacity, transform },
-      { opacity: entering ? 1 : 0, transform: entering ? "translateY(0)" : "translateY(10px)" },
+      { opacity: entering ? 1 : 0, transform: entering ? "translateY(0)" : "translateY(14px)" },
     ], {
-      duration: entering ? 440 : 320,
+      duration: entering ? 440 : 380,
       easing: "cubic-bezier(.22, 1, .36, 1)",
       fill: "forwards",
     });
@@ -247,10 +288,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       pending = true;
       dust.play(
         onRuneActivate(selected),
-        () => {
-          page.style.opacity = "1";
-          page.style.transform = "none";
-        },
+        revealPageContent,
         () => {
           pending = false;
           page.querySelector("h1").focus({ preventScroll: true });

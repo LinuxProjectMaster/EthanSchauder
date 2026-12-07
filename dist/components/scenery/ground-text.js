@@ -9,7 +9,7 @@ export function createGroundText(
     z = 0,
     width = 12,
     height = 4,
-    angle = 0.62,
+    angle = 0,
     color = "#f6f0e2",
     shadow = "rgba(18, 24, 20, 0.82)",
   },

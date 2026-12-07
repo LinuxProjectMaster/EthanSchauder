@@ -56,7 +56,7 @@ All browser modules, assets, fonts, and styles use relative URLs, so the site wo
 | File | Responsibility |
 | --- | --- |
 | `dist/main.js` | Application composition, player updates, and the animation loop |
-| `dist/camera-intro.js` | Opening one-second close-up and gentle pullback |
+| `dist/camera-intro.js` | Default starting camera framing (`PLAY_CAMERA`) |
 | `dist/movement.js` | Camera-relative directional movement, walk/sprint speed, and acceleration |
 | `dist/otter.js` | GLB loading, model normalization, and idle/walk animation blending |
 | `dist/realm-data.js` | Realm IDs, spawn/pond coordinates, and welcome sign copy |

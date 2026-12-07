@@ -35,8 +35,8 @@ for (const [name, boundary] of [["home", HOME_BOUNDARY], ["projects", PROJECT_BO
 }
 
 test("forward movement and trail arrows lead up the default projects view", () => {
-  const orbit = getRealmCameraOrbit(0.62, PROJECT_WORLD);
-  assert.equal(getRealmCameraOrbit(0.62, HOME), 0.62);
+  const orbit = getRealmCameraOrbit(0, PROJECT_WORLD);
+  assert.equal(getRealmCameraOrbit(0, HOME), 0);
   const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 220);
   camera.position.set(Math.sin(orbit) * 17, 14, Math.cos(orbit) * 17);
   camera.lookAt(0, 0, 0);

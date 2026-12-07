@@ -5,7 +5,7 @@ import { PLAY_CAMERA } from "./camera-intro.js";
 export function createControls(canvas, onReset) {
   const keys = new Set();
   const state = {
-    orbit: 0.62,
+    orbit: 0,
     ...PLAY_CAMERA,
     jumpQueued: false,
   };
@@ -82,7 +82,7 @@ export function createControls(canvas, onReset) {
     reset() {
       keys.clear();
       Object.assign(state, {
-        orbit: 0.62,
+        orbit: 0,
         ...PLAY_CAMERA,
         jumpQueued: false,
       });

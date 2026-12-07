@@ -40,23 +40,32 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
   const inertElements = new Map();
   let pageAnimation;
   let closing = false;
+  let fromDust = false;
 
-  function transitionPage(entering, onComplete = () => {}) {
+  function transitionPage(entering, onComplete = () => {}, keepBackdrop = false) {
     // Capture the current frame before cancelling, so rapid Back/Forward stays continuous.
-    const opacity = page.hidden ? 0 : Number(getComputedStyle(page).opacity);
-    const transform = page.hidden ? "translateY(16px)" : getComputedStyle(page).transform;
+    const target = keepBackdrop ? page.querySelector(".section-article") : page;
+    const opacity = page.hidden ? 0 : Number(getComputedStyle(target).opacity);
+    const transform = page.hidden ? "translateY(14px)" : getComputedStyle(target).transform;
     pageAnimation?.cancel();
     pageAnimation = null;
     page.hidden = false;
+    if (keepBackdrop) {
+      page.style.opacity = "1";
+      page.style.transform = "none";
+    } else {
+      page.style.opacity = "";
+      page.style.transform = "";
+    }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onComplete();
       return;
     }
-    pageAnimation = page.animate([
+    pageAnimation = target.animate([
       { opacity, transform },
       { opacity: entering ? 1 : 0, transform: entering ? "translateY(0)" : "translateY(10px)" },
     ], {
-      duration: entering ? 520 : 320,
+      duration: entering ? 440 : 320,
       easing: "cubic-bezier(.22, 1, .36, 1)",
       fill: "forwards",
     });
@@ -75,6 +84,8 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
     transitionPage(false, () => {
       activeSign = null;
       page.hidden = true;
+      page.style.opacity = "";
+      page.style.transform = "";
       closing = false;
       page.querySelector(".section-gallery").replaceChildren();
       document.body.classList.remove("section-view");
@@ -188,7 +199,8 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
         element.inert = true;
       }
     }
-    transitionPage(true);
+    transitionPage(true, undefined, fromDust);
+    fromDust = false;
     document.body.classList.add("section-view");
     document.title = `${title} · Ethan Schauder`;
     page.querySelector(".section-article").scrollTop = 0;
@@ -218,7 +230,11 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       occupiedRune = selected;
       pending = true;
       prompt.hidden = true;
-      dust.play(onRuneActivate(selected), () => { pending = false; navigate(selected); });
+      dust.play(onRuneActivate(selected), () => {
+        pending = false;
+        fromDust = true;
+        navigate(selected);
+      });
     } else navigate(selected);
   }
   prompt.onclick = open;

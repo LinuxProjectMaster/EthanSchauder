@@ -1,4 +1,4 @@
-/** Black smoke and drifting charcoal dust match the section pages, with depth and drag. */
+/** Luminous violet-gold rune embers and twilight mist sweeping cleanly into #111111. */
 export function createRuneDust() {
   const canvas = document.createElement("canvas");
   canvas.id = "rune-dust";
@@ -8,102 +8,159 @@ export function createRuneDust() {
   const context = canvas.getContext("2d");
   let frame;
   let generation = 0;
+
   function cancel() {
     generation++;
     cancelAnimationFrame(frame);
     canvas.hidden = true;
   }
-  // Cache soft sprites once instead of allocating hundreds of gradients per frame.
-  function glow(color) {
+
+  function makeGlow(rgb, peak = 0.72) {
     const sprite = document.createElement("canvas");
     sprite.width = sprite.height = 64;
     const c = sprite.getContext("2d");
     const gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, `rgba(${color},0.65)`);
-    gradient.addColorStop(0.25, `rgba(${color},0.22)`);
-    gradient.addColorStop(1, `rgba(${color},0)`);
+    gradient.addColorStop(0, `rgba(${rgb},${peak})`);
+    gradient.addColorStop(0.28, `rgba(${rgb},${peak * 0.38})`);
+    gradient.addColorStop(1, `rgba(${rgb},0)`);
     c.fillStyle = gradient;
     c.fillRect(0, 0, 64, 64);
     return sprite;
   }
-  let smoke, spark;
+
+  let mistDark, mistViolet, emberViolet, emberGold;
+
   return {
     cancel,
     play(origin, onReveal) {
       cancel();
       const run = generation;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const duration = reduced ? 320 : 2000;
+      const duration = reduced ? 280 : 1150;
       const started = performance.now();
-      smoke ??= glow("0,0,0");
-      spark ??= glow("10,10,10");
-      const particles = Array.from({ length: 280 }, (_, i) => ({
+      mistDark ??= makeGlow("17,17,22", 0.78);
+      mistViolet ??= makeGlow("58,32,88", 0.55);
+      emberViolet ??= makeGlow("212,156,255", 0.92);
+      emberGold ??= makeGlow("255,212,146", 0.88);
+
+      const particles = Array.from({ length: 190 }, (_, i) => ({
         phase: i * 2.399963,
-        radius: Math.sqrt((i * 73 % 281) / 281),
-        depth: 0.35 + (i * 37 % 101) / 101,
-        size: 0.7 + (i * 17 % 13) / 6,
-        delay: (i % 11) * 0.012,
-        wisp: i % 7 === 0,
+        radius: Math.sqrt(((i * 73) % 191) / 191),
+        depth: 0.4 + ((i * 37) % 101) / 101,
+        size: 0.8 + ((i * 17) % 13) / 6,
+        delay: (i % 9) * 0.014,
+        kind: i % 6 === 0 ? "mist" : i % 5 === 0 ? "gold" : "violet",
       }));
+
       canvas.hidden = false;
+
       function draw(now) {
         if (run !== generation) return;
         const p = Math.min(1, (now - started) / duration);
-        const w = innerWidth, h = innerHeight;
+        const w = innerWidth;
+        const h = innerHeight;
         const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-          canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
         }
         context.setTransform(dpr, 0, 0, dpr, 0, 0);
         context.clearRect(0, 0, w, h);
         context.globalCompositeOperation = "source-over";
         context.globalAlpha = 1;
-        const wash = reduced ? p : Math.max(0, (p - 0.5) / 0.5);
-        // Match the section page's #111111 background at the end of the reveal.
-        context.fillStyle = `rgba(17, 17, 17, ${wash})`;
-        context.fillRect(0, 0, w, h);
-        if (!reduced) {
-          const spread = Math.hypot(w, h) * Math.pow(p, 1.6) * 0.8;
-          const cx = origin.x + (w / 2 - origin.x) * p;
-          const cy = origin.y + (h * 0.45 - origin.y) * p;
+
+        if (reduced) {
+          context.fillStyle = `rgba(17, 17, 17, ${p})`;
+          context.fillRect(0, 0, w, h);
+        } else {
+          // Engulfing twilight veil expanding outward from the stepped-on rune.
+          const maxR = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y)) * 1.15;
+          const veilProgress = Math.pow(Math.min(1, p / 0.88), 1.35);
+          const innerR = maxR * Math.max(0, veilProgress * 1.18 - 0.18);
+          const outerR = Math.max(12, maxR * veilProgress);
+          const veil = context.createRadialGradient(origin.x, origin.y, innerR, origin.x, origin.y, outerR);
+          veil.addColorStop(0, "rgba(17, 17, 17, 1)");
+          veil.addColorStop(0.55, `rgba(24, 18, 34, ${0.88 * Math.min(1, p * 2.2)})`);
+          veil.addColorStop(1, "rgba(17, 17, 17, 0)");
+          context.fillStyle = veil;
+          context.fillRect(0, 0, w, h);
+
+          // Ensure a pure #111111 settle before handing off to the section page.
+          if (p > 0.72) {
+            const settle = Math.min(1, (p - 0.72) / 0.22);
+            context.fillStyle = `rgba(17, 17, 17, ${settle})`;
+            context.fillRect(0, 0, w, h);
+          }
+
+          // Expanding runic shockwave ring from the stone.
+          if (p < 0.65) {
+            const ringP = p / 0.65;
+            const ringR = 14 + Math.pow(ringP, 0.72) * Math.min(w, h) * 0.48;
+            const ringAlpha = (1 - ringP) * 0.75;
+            context.save();
+            context.globalCompositeOperation = "lighter";
+            context.strokeStyle = `rgba(218, 172, 255, ${ringAlpha})`;
+            context.lineWidth = 3 * (1 - ringP * 0.6);
+            context.beginPath();
+            context.ellipse(origin.x, origin.y, ringR, ringR * 0.62, 0, 0, Math.PI * 2);
+            context.stroke();
+            context.restore();
+          }
+
+          const spread = Math.hypot(w, h) * Math.pow(p, 1.15) * 0.72;
+          const cx = origin.x + (w / 2 - origin.x) * Math.pow(p, 0.85);
+          const cy = origin.y + (h * 0.44 - origin.y) * Math.pow(p, 0.85);
+          const globalFade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.26);
+
           for (const particle of particles) {
             const age = Math.max(0, p - particle.delay);
             if (age === 0) continue;
-            // Shared curl resembles a gust; each depth layer responds at a different rate.
-            const angle = particle.phase + age * (4.8 - particle.depth * 1.5);
+            const angle = particle.phase + age * (4.2 - particle.depth * 1.3);
             const radius = spread * particle.radius * particle.depth;
-            const curl = Math.sin(age * 11 + particle.phase) * age * 32;
-            const x = cx + Math.cos(angle) * radius + curl;
-            const y = cy + Math.sin(angle) * radius * 0.55
-              - Math.sin(age * Math.PI) * h * 0.22 * particle.depth;
-            const fade = Math.min(1, age * 9) * (0.7 + Math.sin(age * 15 + particle.phase) * 0.3);
-            if (particle.wisp) {
-              const size = (22 + age * 160) * particle.depth;
+            const swirl = Math.sin(age * 9 + particle.phase) * age * 28;
+            const x = cx + Math.cos(angle) * radius + swirl;
+            const y = cy + Math.sin(angle) * radius * 0.56 - Math.sin(age * Math.PI) * h * 0.2 * particle.depth;
+            const fade = Math.min(1, age * 8) * globalFade * (0.72 + Math.sin(age * 14 + particle.phase) * 0.28);
+            if (fade <= 0.01) continue;
+
+            if (particle.kind === "mist") {
+              const size = (28 + age * 140) * particle.depth;
               context.globalCompositeOperation = "source-over";
-              context.globalAlpha = fade * 0.48;
-              context.drawImage(smoke, x - size, y - size * 0.6, size * 2, size * 1.2);
+              context.globalAlpha = fade * 0.42;
+              context.drawImage(particle.phase % 2 > 1 ? mistViolet : mistDark, x - size, y - size * 0.65, size * 2, size * 1.3);
             } else {
               const size = particle.size * particle.depth;
-              context.globalCompositeOperation = "source-over";
-              context.globalAlpha = fade * 0.65;
-              context.drawImage(spark, x - size * 5, y - size * 5, size * 10, size * 10);
-              // A short curved dust trail follows the local flow, instead of square confetti.
-              context.strokeStyle = "#080808";
-              context.lineWidth = Math.max(0.5, size * 0.55);
+              const isGold = particle.kind === "gold";
+              context.globalCompositeOperation = "lighter";
+              context.globalAlpha = fade * 0.78;
+              context.drawImage(isGold ? emberGold : emberViolet, x - size * 4.5, y - size * 4.5, size * 9, size * 9);
+
+              context.strokeStyle = isGold ? `rgba(255, 228, 178, ${fade * 0.6})` : `rgba(226, 186, 255, ${fade * 0.65})`;
+              context.lineWidth = Math.max(0.7, size * 0.55);
               context.lineCap = "round";
               context.beginPath();
               context.moveTo(x, y);
-              context.quadraticCurveTo(x + Math.sin(angle) * size * 2, y - Math.cos(angle) * size,
-                x + Math.sin(angle) * size * (2 + age * 4), y - Math.cos(angle) * size * 3);
+              context.quadraticCurveTo(
+                x - Math.sin(angle) * size * 2.4,
+                y + Math.cos(angle) * size * 1.2,
+                x - Math.sin(angle) * size * (3 + age * 4),
+                y + Math.cos(angle) * size * 3.2,
+              );
               context.stroke();
             }
           }
         }
+
         context.globalAlpha = 1;
         context.globalCompositeOperation = "source-over";
-        if (p < 1) frame = requestAnimationFrame(draw);
-        else { canvas.hidden = true; onReveal(); }
+        if (p < 1) {
+          frame = requestAnimationFrame(draw);
+        } else {
+          canvas.hidden = true;
+          onReveal();
+        }
       }
+
       frame = requestAnimationFrame(draw);
     },
   };

@@ -105,8 +105,8 @@ test("audio unlocks on input, uses different surface recordings, and respects mu
   );
   assert.equal(
     sources[0].playbackRate.value,
-    1,
-    "grass stays at its original speed",
+    2,
+    "grass loops at 2x speed",
   );
   assert.equal(
     filters.length,

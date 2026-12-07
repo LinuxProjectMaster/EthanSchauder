@@ -67,7 +67,7 @@ export function createFootsteps() {
       grassSource = context.createBufferSource();
       grassSource.buffer = buffers.grass;
       grassSource.loop = true;
-      grassSource.playbackRate.value = 1;
+      grassSource.playbackRate.value = 2;
       grassGain = context.createGain();
       grassGain.gain.value = 0;
       grassSource.connect(grassGain).connect(master);

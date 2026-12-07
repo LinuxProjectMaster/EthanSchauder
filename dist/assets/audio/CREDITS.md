@@ -17,7 +17,7 @@ The WAV copies are converted to mono PCM, leading silence trimmed, and peak norm
 
 ## Current grass sound
 
-The active grass sound is "Rustling Grass 2" by freesound_community (https://pixabay.com/sound-effects/nature-rustling-grass-2-101283/ · https://pixabay.com/users/freesound_community-46691455/), converted into `grass-user.wav` (48 kHz mono PCM, silence padding trimmed, DC offset removed, peak-normalized to 0.90, with 6 ms edge fades) for seamless looping at 1× speed. Movement and surface transitions smoothly fade its volume. The path sound remains Kenney's softened concrete recording.
+The active grass sound is "Rustling Grass 2" by freesound_community (https://pixabay.com/sound-effects/nature-rustling-grass-2-101283/ · https://pixabay.com/users/freesound_community-46691455/), converted into `grass-user.wav` (48 kHz mono PCM, silence padding trimmed, DC offset removed, peak-normalized to 0.90, with 6 ms edge fades) for seamless looping at 2× speed. Movement and surface transitions smoothly fade its volume. The path sound remains Kenney's softened concrete recording.
 
 ## Theme music
 

@@ -26,7 +26,7 @@ export function createHomeWorld(scene, collisions) {
   createGroundText(scene, { lines: ["ETHAN SCHAUDER"], x: 0, z: 8.7,
     width: 12, height: 1.2, angle: 0 });
   createGroundText(scene, { lines: ["UNIVERSITY OF VIRGINIA"], x: 0, z: 9.85,
-    width: 10, height: .7, angle: 0, color: "#4e6349" });
+    width: 10, height: .7, angle: 0, color: "#e6dec8" });
   createGroundText(scene, { lines: ["THE PROJECT POND"], x: 0, z: -2.8,
     width: 6.5, height: 0.65, angle: 0 });
 }

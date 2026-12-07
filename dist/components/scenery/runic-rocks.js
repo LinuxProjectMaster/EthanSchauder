@@ -59,7 +59,7 @@ export function createRunicRocks(scene, rocks) {
     light.position.y = .8;
     group.add(light);
     createGroundText(scene, { lines: rock.groundLines ?? [rock.title], x: rock.x, z: rock.z + 2,
-      width: 4.8, height: rock.groundLines ? 1.2 : .7, angle: 0, color: "#55506b" });
+      width: 4.8, height: rock.groundLines ? 1.2 : .7, angle: 0, color: "#efe6ff" });
     return { rock, material, light, charge: 0 };
   });
   let active = null;

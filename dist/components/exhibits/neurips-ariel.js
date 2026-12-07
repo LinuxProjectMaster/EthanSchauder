@@ -130,6 +130,6 @@ export function createNeuripsAriel(scene, collisions) {
     width: 8,
     height: 2,
     angle: 0,
-    color: "#526779",
+    color: "#e7f0ff",
   });
 }

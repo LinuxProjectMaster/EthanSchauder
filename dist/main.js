@@ -33,6 +33,7 @@ try {
     Promise.all([
       document.fonts?.load('500 48px "Bitcount Grid Double"'),
       document.fonts?.load('600 48px "Bitcount Grid Double"'),
+      document.fonts?.load('700 48px "Bitcount Grid Double"'),
     ]),
     new Promise((resolve) => setTimeout(resolve, 1500)),
   ]);

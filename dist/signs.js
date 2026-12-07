@@ -32,6 +32,15 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
   const slug = (sign) => sign.projectId ?? sign.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const route = (sign) => `#/section/${slug(sign)}`;
   const dust = createRuneDust();
+  if (typeof Image !== "undefined") {
+    for (const sign of signs) {
+      for (const src of [sign.image?.src, ...(sign.gallery ?? []).map((item) => item.src)].filter(Boolean)) {
+        const preload = new Image();
+        preload.src = src;
+        preload.decode?.().catch(() => {});
+      }
+    }
+  }
   let pending = false;
   let occupiedRune = null;
   let nearest = null;
@@ -40,20 +49,22 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
   const inertElements = new Map();
   let pageAnimation;
   let closing = false;
-  let fromDust = false;
+  let prepareBehindDust = false;
 
-  function transitionPage(entering, onComplete = () => {}, keepBackdrop = false) {
+  function transitionPage(entering, onComplete = () => {}, behindDust = false) {
     // Capture the current frame before cancelling, so rapid Back/Forward stays continuous.
-    const target = keepBackdrop ? page.querySelector(".section-article") : page;
-    const opacity = page.hidden ? 0 : Number(getComputedStyle(target).opacity);
-    const transform = page.hidden ? "translateY(14px)" : getComputedStyle(target).transform;
+    const opacity = page.hidden ? 0 : Number(getComputedStyle(page).opacity);
+    const transform = page.hidden ? "translateY(16px)" : getComputedStyle(page).transform;
     pageAnimation?.cancel();
     pageAnimation = null;
     page.hidden = false;
-    if (keepBackdrop) {
-      page.style.opacity = "1";
+    if (behindDust) {
+      // Keep the page hidden at opacity 0 while loading underneath the expanding dust veil.
+      page.style.opacity = "0";
       page.style.transform = "none";
-    } else {
+      return;
+    }
+    if (entering) {
       page.style.opacity = "";
       page.style.transform = "";
     }
@@ -61,7 +72,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       onComplete();
       return;
     }
-    pageAnimation = target.animate([
+    pageAnimation = page.animate([
       { opacity, transform },
       { opacity: entering ? 1 : 0, transform: entering ? "translateY(0)" : "translateY(10px)" },
     ], {
@@ -116,7 +127,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       portrait.alt = sign.image.alt;
       portrait.width = sign.image.width;
       portrait.height = sign.image.height;
-      portrait.decoding = "async";
+      portrait.decoding = "sync";
     } else {
       portrait.removeAttribute("src");
       portrait.alt = "";
@@ -144,7 +155,7 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       iframe.className = "section-video";
       iframe.src = sign.video.embedUrl;
       iframe.title = sign.video.title ?? sign.title;
-      iframe.loading = "lazy";
+      iframe.loading = "eager";
       iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       iframe.referrerPolicy = "strict-origin-when-cross-origin";
       iframe.allowFullscreen = true;
@@ -164,8 +175,8 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
       img.alt = item.alt;
       if (item.width) img.width = item.width;
       if (item.height) img.height = item.height;
-      img.loading = "lazy";
-      img.decoding = "async";
+      img.loading = "eager";
+      img.decoding = "sync";
       figure.append(img);
       if (item.caption) {
         const caption = document.createElement("figcaption");
@@ -199,12 +210,13 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
         element.inert = true;
       }
     }
-    transitionPage(true, undefined, fromDust);
-    fromDust = false;
+    const behindDust = prepareBehindDust;
+    prepareBehindDust = false;
+    transitionPage(true, undefined, behindDust);
     document.body.classList.add("section-view");
     document.title = `${title} · Ethan Schauder`;
     page.querySelector(".section-article").scrollTop = 0;
-    page.querySelector("h1").focus({ preventScroll: true });
+    if (!behindDust) page.querySelector("h1").focus({ preventScroll: true });
     prompt.hidden = true;
   }
   function syncRoute() {
@@ -228,13 +240,22 @@ export function createSignReader(signs, onRuneActivate = () => ({ x: innerWidth 
     const selected = nearest;
     if (selected.runic) {
       occupiedRune = selected;
-      pending = true;
       prompt.hidden = true;
-      dust.play(onRuneActivate(selected), () => {
-        pending = false;
-        fromDust = true;
-        navigate(selected);
-      });
+      // Load and lay out the page immediately underneath the rune dust so there is zero delay.
+      prepareBehindDust = true;
+      navigate(selected);
+      pending = true;
+      dust.play(
+        onRuneActivate(selected),
+        () => {
+          page.style.opacity = "1";
+          page.style.transform = "none";
+        },
+        () => {
+          pending = false;
+          page.querySelector("h1").focus({ preventScroll: true });
+        },
+      );
     } else navigate(selected);
   }
   prompt.onclick = open;

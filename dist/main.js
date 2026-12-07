@@ -173,7 +173,7 @@ function animate() {
   const dt = Math.max(0.0001, Math.min(clock.getDelta(), 0.04));
   elapsed += dt;
   if (!bootReady && startupRevealAt !== null && elapsed >= startupRevealAt) {
-    const progress = (elapsed - startupRevealAt) / (reducedMotion ? 0.2 : 0.9);
+    const progress = (elapsed - startupRevealAt) / (reducedMotion ? 0.2 : 0.55);
     loadingScreen.setOpacity(1 - progress);
     if (progress >= 1) {
       loadingScreen.hide();
@@ -194,5 +194,5 @@ scene.children.forEach((child) => {
 });
 await renderer.compileAsync(scene, camera);
 for (const [child, visible] of visibility) child.visible = visible;
-startupRevealAt = elapsed + Math.max(0, (reducedMotion ? 0 : 2) - (performance.now() - loadingStarted) / 1000);
+startupRevealAt = elapsed + Math.max(0, (reducedMotion ? 0 : 1) - (performance.now() - loadingStarted) / 1000);
 animate();

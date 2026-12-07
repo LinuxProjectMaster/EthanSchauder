@@ -1,4 +1,4 @@
-/** Luminous violet-gold rune embers and twilight mist sweeping cleanly into #111111. */
+/** Luminous violet-gold rune embers that veil the world, reveal the preloaded page, and dissolve. */
 export function createRuneDust() {
   const canvas = document.createElement("canvas");
   canvas.id = "rune-dust";
@@ -32,12 +32,13 @@ export function createRuneDust() {
 
   return {
     cancel,
-    play(origin, onReveal) {
+    play(origin, onCovered, onDone = () => {}) {
       cancel();
       const run = generation;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const duration = reduced ? 280 : 1150;
       const started = performance.now();
+      let covered = false;
       mistDark ??= makeGlow("17,17,22", 0.78);
       mistViolet ??= makeGlow("58,32,88", 0.55);
       emberViolet ??= makeGlow("212,156,255", 0.92);
@@ -48,7 +49,7 @@ export function createRuneDust() {
         radius: Math.sqrt(((i * 73) % 191) / 191),
         depth: 0.4 + ((i * 37) % 101) / 101,
         size: 0.8 + ((i * 17) % 13) / 6,
-        delay: (i % 9) * 0.014,
+        delay: (i % 9) * 0.012,
         kind: i % 6 === 0 ? "mist" : i % 5 === 0 ? "gold" : "violet",
       }));
 
@@ -70,29 +71,43 @@ export function createRuneDust() {
         context.globalAlpha = 1;
 
         if (reduced) {
-          context.fillStyle = `rgba(17, 17, 17, ${p})`;
+          if (p >= 0.5 && !covered) {
+            covered = true;
+            onCovered?.();
+          }
+          const alpha = p < 0.5 ? p * 2 : (1 - p) * 2;
+          context.fillStyle = `rgba(17, 17, 17, ${alpha})`;
           context.fillRect(0, 0, w, h);
         } else {
-          // Engulfing twilight veil expanding outward from the stepped-on rune.
-          const maxR = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y)) * 1.15;
-          const veilProgress = Math.pow(Math.min(1, p / 0.88), 1.35);
-          const innerR = maxR * Math.max(0, veilProgress * 1.18 - 0.18);
-          const outerR = Math.max(12, maxR * veilProgress);
-          const veil = context.createRadialGradient(origin.x, origin.y, innerR, origin.x, origin.y, outerR);
-          veil.addColorStop(0, "rgba(17, 17, 17, 1)");
-          veil.addColorStop(0.55, `rgba(24, 18, 34, ${0.88 * Math.min(1, p * 2.2)})`);
-          veil.addColorStop(1, "rgba(17, 17, 17, 0)");
-          context.fillStyle = veil;
-          context.fillRect(0, 0, w, h);
-
-          // Ensure a pure #111111 settle before handing off to the section page.
-          if (p > 0.72) {
-            const settle = Math.min(1, (p - 0.72) / 0.22);
-            context.fillStyle = `rgba(17, 17, 17, ${settle})`;
+          // Phase 1 (0 -> 0.56): veil expands from the rune to cover the 3D world in #111111.
+          // Phase 2 (0.56 -> 1): veil fades away to reveal the already-loaded #section-page underneath.
+          if (p < 0.56) {
+            const coverP = p / 0.56;
+            const maxR = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y)) * 1.15;
+            const veilProgress = Math.pow(coverP, 1.25);
+            const innerR = maxR * Math.max(0, veilProgress * 1.22 - 0.22);
+            const outerR = Math.max(12, maxR * veilProgress);
+            const veil = context.createRadialGradient(origin.x, origin.y, innerR, origin.x, origin.y, outerR);
+            veil.addColorStop(0, "rgba(17, 17, 17, 1)");
+            veil.addColorStop(0.55, `rgba(24, 18, 34, ${0.88 * Math.min(1, coverP * 2)})`);
+            veil.addColorStop(1, "rgba(17, 17, 17, 0)");
+            context.fillStyle = veil;
+            context.fillRect(0, 0, w, h);
+            if (coverP > 0.72) {
+              context.fillStyle = `rgba(17, 17, 17, ${(coverP - 0.72) / 0.28})`;
+              context.fillRect(0, 0, w, h);
+            }
+          } else {
+            if (!covered) {
+              covered = true;
+              onCovered?.();
+            }
+            const revealP = (p - 0.56) / 0.44;
+            const eased = revealP * revealP * (3 - 2 * revealP);
+            context.fillStyle = `rgba(17, 17, 17, ${Math.max(0, 1 - eased)})`;
             context.fillRect(0, 0, w, h);
           }
 
-          // Expanding runic shockwave ring from the stone.
           if (p < 0.65) {
             const ringP = p / 0.65;
             const ringR = 14 + Math.pow(ringP, 0.72) * Math.min(w, h) * 0.48;
@@ -107,10 +122,10 @@ export function createRuneDust() {
             context.restore();
           }
 
-          const spread = Math.hypot(w, h) * Math.pow(p, 1.15) * 0.72;
+          const spread = Math.hypot(w, h) * Math.pow(p, 1.1) * 0.72;
           const cx = origin.x + (w / 2 - origin.x) * Math.pow(p, 0.85);
           const cy = origin.y + (h * 0.44 - origin.y) * Math.pow(p, 0.85);
-          const globalFade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.26);
+          const globalFade = p < 0.64 ? 1 : Math.max(0, 1 - (p - 0.64) / 0.36);
 
           for (const particle of particles) {
             const age = Math.max(0, p - particle.delay);
@@ -126,7 +141,7 @@ export function createRuneDust() {
             if (particle.kind === "mist") {
               const size = (28 + age * 140) * particle.depth;
               context.globalCompositeOperation = "source-over";
-              context.globalAlpha = fade * 0.42;
+              context.globalAlpha = fade * 0.36;
               context.drawImage(particle.phase % 2 > 1 ? mistViolet : mistDark, x - size, y - size * 0.65, size * 2, size * 1.3);
             } else {
               const size = particle.size * particle.depth;
@@ -156,8 +171,12 @@ export function createRuneDust() {
         if (p < 1) {
           frame = requestAnimationFrame(draw);
         } else {
+          if (!covered) {
+            covered = true;
+            onCovered?.();
+          }
           canvas.hidden = true;
-          onReveal();
+          onDone();
         }
       }
 
